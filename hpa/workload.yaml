@@ -1,0 +1,69 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: load-switch
+data:
+  mode: busy
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: synthetic-cpu
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: synthetic-cpu}
+  template:
+    metadata:
+      labels: {app: synthetic-cpu}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: worker
+          image: busybox:1.37
+          command: [sh, -ec]
+          args:
+            - |
+              while true; do
+                if [ "$(cat /switch/mode)" = busy ]; then
+                  i=0; while [ "$i" -lt 50000 ]; do i=$((i+1)); done
+                else sleep 1; fi
+              done
+          resources:
+            requests: {cpu: 50m, memory: 16Mi}
+            limits: {cpu: 200m, memory: 32Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: switch, mountPath: /switch, readOnly: true}
+      volumes:
+        - name: switch
+          configMap: {name: load-switch}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: synthetic-cpu
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: synthetic-cpu
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 50}
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 0
+      policies:
+        - {type: Pods, value: 3, periodSeconds: 15}
