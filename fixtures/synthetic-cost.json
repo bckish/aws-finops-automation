@@ -1,0 +1,14 @@
+{
+  "start": "2026-01-20",
+  "end": "2026-02-20",
+  "pages": [
+    {"NextPageToken": "page-2", "ResultsByTime": [
+      {"Groups": [{"Keys": ["Compute"], "Metrics": {"UnblendedCost": {"Amount": "10.10", "Unit": "USD"}}}]},
+      {"Groups": [{"Keys": ["Compute"], "Metrics": {"UnblendedCost": {"Amount": "5.20", "Unit": "USD"}}}]}
+    ]},
+    {"ResultsByTime": [
+      {"Groups": [{"Keys": ["Storage"], "Metrics": {"UnblendedCost": {"Amount": "2.35", "Unit": "USD"}}}]},
+      {"Groups": [{"Keys": ["Credit"], "Metrics": {"UnblendedCost": {"Amount": "-1.05", "Unit": "USD"}}}]}
+    ]}
+  ]
+}

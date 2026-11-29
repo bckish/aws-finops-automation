@@ -1,30 +1,26 @@
 # AWS FinOps Automation
 
-An original Python utility that reads AWS Cost Explorer data and creates a simple Markdown cost
-report, grouped by AWS service. It is designed for a scheduled GitHub Actions workflow or a
-local run using least-privilege AWS credentials.
+An original Python cost-report utility that defaults to synthetic offline Cost Explorer-shaped data and creates a Markdown report grouped by AWS service. Live billing API access is optional and explicitly gated.
 
 ## Local use
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-AWS_PROFILE=finops-readonly .venv/bin/python report.py --days 30
+python3 -W error -m unittest -v
+python3 report.py --fixture fixtures/synthetic-cost.json
 ```
 
-The AWS identity needs `ce:GetCostAndUsage`. Cost Explorer must be enabled in the AWS billing
-account. No credentials are stored in this repository.
+The report correctly aggregates all months and page tokens using exact decimal arithmetic, includes negative credits, and refuses mixed currencies. A separate operator-approved live run requires `--live`, boto3 and a least-privilege identity with `ce:GetCostAndUsage`; billing APIs can incur charges. No credentials are stored in Git. Live execution is not verified.
 
 ## Automation
 
-The included workflow runs weekly. Before enabling it, configure GitHub OpenID Connect or add
-the required AWS authentication approach in the workflow for your own account.
+The automated workflow now runs only the synthetic fixture and tests on pull requests or manual dispatch. It makes no scheduled or live AWS API calls. The prior unconfigured live schedule was removed to make the lab safe by default.
 
 ## Output
 
 The script prints a Markdown summary and can write it to `reports/cost-report.md`, which is
 ignored by Git because reports may reveal billing data.
-Automated AWS cost reporting and EBS snapshot lifecycle automation.
+
+Verified 29 November 2026: all seven strict tests passed (four report tests and three resource recommendation tests). The two-month/two-page synthetic fixture produced exactly $16.60, including a $1.05 credit. This is fabricated educational data, not actual billing or cost savings.
 
 ## Offline resource recommendation lab
 
