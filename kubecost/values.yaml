@@ -1,0 +1,43 @@
+global:
+  clusterId: local-portfolio
+  grafana:
+    enabled: false
+    proxy: false
+  prometheus:
+    enabled: true
+  amp:
+    enabled: false
+  gmp:
+    enabled: false
+prometheus:
+  server:
+    global:
+      external_labels:
+        cluster_id: local-portfolio
+    persistentVolume:
+      enabled: false
+  alertmanager:
+    enabled: false
+  nodeExporter:
+    enabled: false
+persistentVolume:
+  enabled: false
+forecasting:
+  enabled: false
+clusterController:
+  enabled: false
+networkCosts:
+  enabled: false
+reporting:
+  logCollection: false
+  productAnalytics: false
+  errorReporting: false
+  valuesReporting: false
+kubecostProductConfigs:
+  customPricesEnabled: true
+  defaultModelPricing:
+    enabled: true
+    CPU: "36.50"
+    RAM: "7.30"
+    GPU: "0.00"
+    storage: "0.04"
