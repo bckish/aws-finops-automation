@@ -45,3 +45,15 @@ kind delete cluster --name hpa-lab --kubeconfig ./hpa-lab.kubeconfig
 ```
 
 The certificate bypass is for the isolated Kind fixture only; do not use it for real clusters. The test creates its own namespace, a non-root CPU-limited synthetic workload and an autoscaling/v2 HPA with a one-to-three replica budget. Verified 29 November 2026: actual Metrics Server CPU telemetry drove the workload from one to three Ready replicas, and the ConfigMap load switch to idle returned it to one. This is not a measured cost saving, a real application load test or a production HPA tuning recommendation.
+
+## Actual local Kubecost allocation
+
+```bash
+kind create cluster --name kubecost-lab --image kindest/node:v1.34.3 --kubeconfig ./cost.kubeconfig
+bash kubecost/verify.sh ./cost.kubeconfig
+kind delete cluster --name kubecost-lab --kubeconfig ./cost.kubeconfig
+```
+
+The verifier installs the official self-hosted Kubecost 2.8.7 chart in the disposable cluster with its bundled Prometheus, no cloud billing credentials, synthetic default model pricing, and product/error/log reporting, forecasting, network-cost driver and cluster-controller automation disabled. Two Restricted workload namespaces request 100m CPU/64Mi and 400m CPU/256Mi respectively. The verifier waits for actual on-demand Allocation API data aggregated by namespace and checks that CPU, RAM and total allocations are positive and greater for the larger request.
+
+Verified 30 November 2026: the chart's frontend proxy was corrected for disabled Grafana and all pods became Ready. The real API reported approximately 0.00023 for the small fixture and 0.00094 for the larger fixture in its short sampling window, using illustrative local cost units; the direction of all three allocation components matched. These are not real currency charges, measured savings, cloud billing data or an actual Kubernetes spend estimate. The exact amounts vary with sample timing. See [Kubecost Allocation API](https://www.ibm.com/docs/en/kubecost/self-hosted/2.x?topic=apis-allocation-api).
